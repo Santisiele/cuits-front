@@ -9,6 +9,9 @@ import { useStore } from "@/store/useStore"
 import { getErrorMessage } from "@/lib/errors"
 import { optionsFrom, passesFilter } from "@/lib/columnFilters"
 import {
+  contactPendingStatus,
+  contactsCuilText,
+  contactsWithBirthdayText,
   formatCount,
   formatMissedOn,
   lastUpdateText,
@@ -18,7 +21,7 @@ import {
   progressPercent,
   sweepText,
 } from "@/lib/birthdayProgress"
-import type { BirthdayMiss, BirthdayPending, BirthdaySourceProgress } from "@/types"
+import type { BirthdayCrmContacts, BirthdayMiss, BirthdayPending, BirthdaySourceProgress } from "@/types"
 
 const LINK = "cursor-pointer text-left hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"
 const HEAD = "py-2 px-3 text-muted-foreground font-medium"
@@ -181,6 +184,63 @@ function MissesList({ misses, onOpen }: { misses: BirthdayMiss[]; onOpen: (taxId
   )
 }
 
+function CrmContactsCard({ crm, onOpen }: { crm: BirthdayCrmContacts; onOpen: (taxId: string) => void }) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Contactos del CRM</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-2">
+        <p className="text-sm font-medium">{contactsWithBirthdayText(crm.withBirthday, crm.contacts)}</p>
+        <ProgressBar label="Contactos con cumpleaños" part={crm.withBirthday} total={crm.contacts} />
+        <p className="text-xs text-muted-foreground">{contactsCuilText(crm.withCuil, crm.contacts)}</p>
+        <p className="text-xs text-muted-foreground">
+          El cumpleaños se busca solo para los que tienen CUIL, con pnpm scrape:birthdays --crm-contacts
+        </p>
+        <p className="text-sm font-medium pt-2">Con CUIL y sin cumpleaños ({formatCount(crm.pending.length)})</p>
+        {crm.pending.length === 0 ? (
+          <p className="text-muted-foreground text-sm">Todos los contactos con CUIL tienen cumpleaños.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-border">
+                  <th className={`text-left ${HEAD}`}>Contacto</th>
+                  <th className={`text-left ${HEAD}`}>Empresa</th>
+                  <th className={`text-left ${HEAD}`}>CUIL</th>
+                  <th className={`text-left ${HEAD}`}>Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                {crm.pending.map((contact) => (
+                  <tr key={contact.contactId} className="border-b border-border last:border-0">
+                    <td className="py-2 px-3">{contact.fullName || "—"}</td>
+                    <td className="py-2 px-3">
+                      {contact.companyTaxId ? (
+                        <button type="button" onClick={() => onOpen(contact.companyTaxId)} className={LINK}>
+                          {contact.companyName || contact.companyTaxId}
+                        </button>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                    <td className="py-2 px-3 font-mono text-xs">
+                      <button type="button" onClick={() => onOpen(contact.cuil)} className={LINK}>
+                        {contact.cuil}
+                      </button>
+                    </td>
+                    <td className="py-2 px-3 whitespace-nowrap">{contactPendingStatus(contact.missedOn)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
+
 function Message({ children, error = false }: { children: string; error?: boolean }) {
   return (
     <Card>
@@ -236,6 +296,8 @@ export function BirthdayProgressScreen() {
           <p className="text-xs text-muted-foreground">El barrido corre en tu máquina con pnpm scrape:birthdays</p>
         </CardContent>
       </Card>
+
+      <CrmContactsCard crm={progress.crmContacts} onOpen={openNode} />
 
       <Card>
         <CardHeader>
