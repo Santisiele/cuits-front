@@ -25,6 +25,19 @@ export function missingText(missing: number): string {
   return missing === 1 ? "Falta 1 persona" : `Faltan ${formatCount(missing)} personas`
 }
 
+export function contactsWithBirthdayText(withBirthday: number, contacts: number): string {
+  return `${formatCount(withBirthday)} de ${formatCount(contacts)} contactos con cumpleaños`
+}
+
+export function contactsCuilText(withCuil: number, contacts: number): string {
+  const without = contacts - withCuil
+  return `${formatCount(withCuil)} con CUIL, ${formatCount(without)} sin CUIL`
+}
+
+export function contactPendingStatus(missedOn: string | null): string {
+  return missedOn ? `Nosis no lo tenía (${formatMissedOn(missedOn)})` : "Por consultar"
+}
+
 export function sweepText(consultedToday: number, dailyLimit: number): string {
   return `Hoy: ${formatCount(consultedToday)} de ${formatCount(dailyLimit)} consultas`
 }

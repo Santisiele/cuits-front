@@ -618,6 +618,22 @@ export interface BirthdayPending {
   sources: string[]
 }
 
+export interface BirthdayCrmContactPending {
+  contactId: string
+  fullName: string
+  cuil: string
+  companyTaxId: string
+  companyName: string
+  missedOn: string | null
+}
+
+export interface BirthdayCrmContacts {
+  contacts: number
+  withCuil: number
+  withBirthday: number
+  pending: BirthdayCrmContactPending[]
+}
+
 export interface BirthdayProgress {
   knownPeople: number
   withBirthday: number
@@ -626,4 +642,5 @@ export interface BirthdayProgress {
   sweep: BirthdaySweep
   misses: BirthdayMiss[]
   pending: BirthdayPending[]
+  crmContacts: BirthdayCrmContacts
 }

@@ -34,6 +34,15 @@ const PROGRESS: BirthdayProgress = {
     { taxId: "20111111112", businessName: "PEREZ JUAN", sources: ["Bolsa"] },
     { taxId: "20222222223", businessName: "LOPEZ MARIA", sources: ["Agro"] },
   ],
+  crmContacts: {
+    contacts: 295,
+    withCuil: 165,
+    withBirthday: 198,
+    pending: [
+      { contactId: "k1", fullName: "Elso Ruiz", cuil: "20444444445", companyTaxId: "30712345678", companyName: "Acme SA", missedOn: "2026-11-19" },
+      { contactId: "k2", fullName: "Rita Paz", cuil: "27555555556", companyTaxId: "30712345678", companyName: "Acme SA", missedOn: null },
+    ],
+  },
 }
 
 function show(path = "/birthday-progress"): void {
@@ -74,6 +83,22 @@ describe("BirthdayProgressScreen", () => {
     expect(await screen.findByText("1.348 de 2.101 personas con cumpleaños")).toBeInTheDocument()
     expect(screen.getByText("Faltan 753 personas")).toBeInTheDocument()
     expect(screen.getByRole("progressbar", { name: "Personas con cumpleaños" })).toHaveAttribute("aria-valuenow", "64")
+  })
+
+  it("shows the crm contacts and the ones with a cuil still missing a birthday", async () => {
+    show()
+    expect(await screen.findByText("198 de 295 contactos con cumpleaños")).toBeInTheDocument()
+    expect(screen.getByText("165 con CUIL, 130 sin CUIL")).toBeInTheDocument()
+    expect(screen.getByText("Con CUIL y sin cumpleaños (2)")).toBeInTheDocument()
+    expect(within(rowOf("Elso Ruiz")).getByText("Nosis no lo tenía (19/11/2026)")).toBeInTheDocument()
+    expect(within(rowOf("Rita Paz")).getByText("Por consultar")).toBeInTheDocument()
+  })
+
+  it("opens the contact's cuil from the crm list", async () => {
+    show()
+    await userEvent.click(await screen.findByText("27555555556"))
+    expect(await screen.findByText("Detalle del CUIT")).toBeInTheDocument()
+    expect(useStore.getState().editTaxId).toBe("27555555556")
   })
 
   it("shows today's sweep", async () => {
